@@ -35,6 +35,7 @@ canvas{display:block;width:100%;aspect-ratio:960/544;border-radius:10px;backgrou
 .box:fullscreen .fsb{right:14px;bottom:14px}
 .ov{position:absolute;inset:10px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(28,18,34,.86);color:#fbeee6;text-align:center;padding:16px;overflow:auto}
 .ov.hidden{display:none}
+.cb{min-height:36px;min-width:36px;padding:2px 10px;font-size:15px;margin:2px;background:#6b4a78;box-shadow:0 3px 0 #3f2a48}
 .card{max-width:560px;width:100%}
 .card h2{margin:0 0 4px;font-size:clamp(26px,4.5vw,42px);line-height:1.05;color:#ffd0c2}
 .card p{margin:6px 0 12px}
@@ -70,6 +71,7 @@ kbd{font:700 14px "Baloo 2",sans-serif;background:light-dark(#ecd6cb,#3b2848);bo
     </div>
     <div style="text-align:left;margin-top:10px"><label for="nMsg">Your message for the last page</label><textarea id="nMsg" maxlength="240"></textarea></div>
     <button id="bStart">Play together</button>
+    <div style="margin-top:4px;font-size:14px;color:#d9b9c4">or jump to chapter <span id="chaps"></span></div>
     <p class="note" style="color:#d9b9c4">Play on one keyboard, side by side. The controls are below the game.</p>
   </div></div>
   <div class="ov hidden" id="ovNote"><div class="card">
@@ -88,7 +90,7 @@ kbd{font:700 14px "Baloo 2",sans-serif;background:light-dark(#ecd6cb,#3b2848);bo
   <div class="k"><h3 style="color:#b0703f"><span id="kMush">Mush</span> the mushroom</h3>
     <ul><li><kbd>←</kbd> <kbd>→</kbd> to move, <kbd>↑</kbd> to jump</li><li><kbd>↓</kbd> to plant a bounce cap in front of you (max 3)</li><li>Spores regrow only near your pepper. A hot pepper burns bounce caps.</li></ul></div>
   <div class="k"><h3>Together</h3>
-    <ul><li>Both of you reach the glowing heart flower to finish a chapter.</li><li><kbd>R</kbd> restarts the chapter.</li><li>Your names and message stay saved in this browser.</li></ul></div>
+    <ul><li>Both of you reach the glowing heart flower to finish a chapter.</li><li>A glowing plate opens the gate with the same colour, but only while someone stands on it.</li><li><kbd>R</kbd> restarts the chapter.</li><li>Your names and message stay saved in this browser.</li></ul></div>
 </section>
 <footer style="text-align:center;padding:0 16px 28px;color:var(--soft)">MushiCapsi: Umami &amp; Flame · Made by his Capsicum, for her Mush.</footer>
 <script>
@@ -103,8 +105,14 @@ const LEVELS=[
  note:["Chapter 2 done","When one of you runs hot, the other cools things down. That's the balance."],
  map:["##############################","#.....#.....#................#","#.....#.....#................#","#.....#.....#................#","#.....#.....#................#","#.....#.....#................#","#.....#.....#................#","#.....#.....#................#","#.....#.....#................#","#.....#.....#................#","#.....#.....#.............G..#","#.....V.....V...........######","#.....V.....V...........######","#.....V.....V...........######","#.C.M.V.....V...........######","###############XXXX###########","##############################"]},
 {name:"Chapter 3: Up together",hint:"Climb one ledge at a time. {M} only has 3 bounce caps, so plant them carefully.",
+ note:["Chapter 3 done","Every ledge was easier because someone had your back."],
+ map:["##############################","#............................#","#..........................G.#","#....................V...#####","#....................V.......#","#....................V.......#","#....................V.......#","#.................######.....#","#............................#","#.....V......................#","#.....V......................#","#.....V...######.............#","#.....V......................#","#.....V......................#","#.C.M.V......................#","##############################","##############################"]},
+{name:"Chapter 4: Trust",heat:6,hint:"Stand on a glowing plate to open its gate. One of you holds it while the other crosses, then swap.",
+ note:["Chapter 4 done","Sometimes love is just standing still and holding the door open."],
+ map:["##############################","#........#....#.........#....#","#........#....#.........#....#","#........#....#.........#....#","#........#....#.........#....#","#........#....#.........#....#","#........#....#.........#....#","#........#....#.........#....#","#........P....#.........Q....#","#........P....#.........Q....#","#........P....#.........Q..G.#","#........P....V.........Q..###","#........P....V.........Q..###","#........P....V.........Q..###","#.C.M..p.P.p..V.......q.Qq.###","#################XXX##########","##############################"]},
+{name:"Chapter 5: Forever",heat:8,hint:"Everything at once. Being apart heats {C} up fast here, so don't leave each other for long.",
  note:["",""],
- map:["##############################","#............................#","#..........................G.#","#....................V...#####","#....................V.......#","#....................V.......#","#....................V.......#","#.................######.....#","#............................#","#.....V......................#","#.....V......................#","#.....V...######.............#","#.....V......................#","#.....V......................#","#.C.M.V......................#","##############################","##############################"]}
+ map:["##############################","#......#.....#...............#","#......#.....#.......V.......#","#......#.....#.......V.......#","#......#.....#.......V.......#","#......#.....#.....G.V.......#","#......#.....#....#####......#","#......#.....#...............#","#......#.....#...............#","#......#.....P...............#","#......V.....P...............#","#......V.....P..........####.#","#......V.....P...............#","#......V.....P...............#","#.C.M..V.p...Pp..............#","################XXX###########","##############################"]}
 ];
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');let SC=1;
 function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;const s=Math.min(3,Math.max(1,Math.ceil(r.width*(window.devicePixelRatio||1)/960*2)/2));if(s!==SC){SC=s;cv.width=960*SC;cv.height=544*SC;BG=null;terDirty=true;}}
@@ -125,19 +133,21 @@ addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 const hit=c=>keys[c]&&!prev[c];
-let cookT=0,cookS=null,vineBump=false,state='menu',li=0,grid,burn,pads,parts,goal,cap,mush,toast={t:0,s:''},winT=0,clock=0,spawns;
+let plates=[],gate={},gateBump=false,cookT=0,cookS=null,vineBump=false,state='menu',li=0,grid,burn,pads,parts,goal,cap,mush,toast={t:0,s:''},winT=0,clock=0,spawns;
 function mk(kind,x,y,w,h){return{kind,x:x+(T-w)/2,y:y+T-h,w,h,vx:0,vy:0,on:false,face:1,sq:0,cd:0,heat:0,spores:3,st:0,sx:x+(T-w)/2,sy:y+T-h,blink:Math.random()*4};}
-function loadLevel(i){li=i;const L=LEVELS[i];grid=L.map.map(r=>r.split(''));burn=new Map();pads=[];parts=[];winT=0;terDirty=true;cookS=null;
+function loadLevel(i){li=i;const L=LEVELS[i];grid=L.map.map(r=>r.split(''));burn=new Map();pads=[];parts=[];winT=0;terDirty=true;cookS=null;plates=[];gate={};
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const c=grid[y][x];
     if(c==='C'){cap=mk('cap',x*T,y*T,22,30);grid[y][x]='.';}
     if(c==='M'){mush=mk('mush',x*T,y*T,24,26);grid[y][x]='.';}
-    if(c==='G'){goal={x:x*T+16,y:y*T+16};grid[y][x]='.';}}
+    if(c==='G'){goal={x:x*T+16,y:y*T+16};grid[y][x]='.';}
+    if(c==='p'||c==='q'){plates.push({tx:x,ty:y,g:c.toUpperCase(),on:false});grid[y][x]='.';}
+    if(c==='P'||c==='Q')gate[c]=0;}
   say(L.hint.replace('{C}',names.cap).replace('{M}',names.mush),6);state='play';}
 function say(s,d){toast={s,t:d||2.6};}
-function solid(tx,ty){if(tx<0||ty<0||tx>=COLS||ty>=ROWS)return true;const c=grid[ty][tx];return c==='#'||c==='V'||c==='X';}
+function solid(tx,ty){if(tx<0||ty<0||tx>=COLS||ty>=ROWS)return true;const c=grid[ty][tx];if(c==='P'||c==='Q')return (gate[c]||0)<.95;return c==='#'||c==='V'||c==='X';}
 function moveX(p,dx){p.x+=dx;const y0=Math.floor(p.y/T),y1=Math.floor((p.y+p.h-.01)/T);
-  if(dx>0){const tx=Math.floor((p.x+p.w-.01)/T);for(let ty=y0;ty<=y1;ty++)if(solid(tx,ty)){if(grid[ty]&&grid[ty][tx]==='V')vineBump=true;p.x=tx*T-p.w;p.vx=0;return;}}
-  else if(dx<0){const tx=Math.floor(p.x/T);for(let ty=y0;ty<=y1;ty++)if(solid(tx,ty)){if(grid[ty]&&grid[ty][tx]==='V')vineBump=true;p.x=(tx+1)*T;p.vx=0;return;}}}
+  if(dx>0){const tx=Math.floor((p.x+p.w-.01)/T);for(let ty=y0;ty<=y1;ty++)if(solid(tx,ty)){if(grid[ty]&&grid[ty][tx]==='V')vineBump=true;if(grid[ty]&&(grid[ty][tx]==='P'||grid[ty][tx]==='Q'))gateBump=true;p.x=tx*T-p.w;p.vx=0;return;}}
+  else if(dx<0){const tx=Math.floor(p.x/T);for(let ty=y0;ty<=y1;ty++)if(solid(tx,ty)){if(grid[ty]&&grid[ty][tx]==='V')vineBump=true;if(grid[ty]&&(grid[ty][tx]==='P'||grid[ty][tx]==='Q'))gateBump=true;p.x=(tx+1)*T;p.vx=0;return;}}}
 function moveY(p,dy){p.y+=dy;p.on=false;const x0=Math.floor(p.x/T),x1=Math.floor((p.x+p.w-.01)/T);
   if(dy>0){const ty=Math.floor((p.y+p.h-.01)/T);for(let tx=x0;tx<=x1;tx++)if(solid(tx,ty)){p.y=ty*T-p.h;if(p.vy>6)p.sq=.3;p.vy=0;p.on=true;
       for(let k=x0;k<=x1;k++)if(grid[ty][k]==='X'){hurt(p);}return;}}
@@ -165,7 +175,7 @@ function step(dt){clock+=dt;if(toast.t>0)toast.t-=dt;
     if(cookT>3.6){showEnd();}upParts(dt);return;}
   if(state!=='play'){upParts(dt);return;}
   control(cap,keys.KeyA,keys.KeyD,keys.KeyW,3.4,10.5);
-  control(mush,keys.ArrowLeft,keys.ArrowRight,keys.ArrowUp,2.8,9.2);
+  control(mush,keys.ArrowLeft,keys.ArrowRight,keys.ArrowUp,3.0,9.2);
   const a=ctr(cap),b=ctr(mush),d=Math.hypot(a.x-b.x,a.y-b.y),close=d<84;
   cap.cd-=dt;
   if(hit('KeyS')&&cap.cd<=0){cap.cd=.45;cap.heat+=28;
@@ -173,7 +183,13 @@ function step(dt){clock+=dt;if(toast.t>0)toast.t-=dt;
     for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++)if(grid[ty][tx]==='V'&&Math.hypot(tx*T+16-a.x,ty*T+16-a.y)<76)ignite(tx,ty);}
   if(vineBump&&toast.t<=0)say("That green wall is vines! "+names.cap+", walk up to it and press S to burn it away.",3.5);
   vineBump=false;
-  cap.heat=Math.max(0,cap.heat+(close?-38:3)*dt);
+  if(gateBump&&toast.t<=0)say("This gate is locked. Stand on the glowing plate of the same colour to open it.",3.5);gateBump=false;
+  for(const pl of plates){pl.on=false;for(const p of[cap,mush])if(p.on&&Math.floor((p.x+p.w/2)/T)===pl.tx&&Math.floor((p.y+p.h+1)/T)===pl.ty+1)pl.on=true;}
+  for(const g in gate){let want=plates.some(pl=>pl.g===g&&pl.on);
+    if(!want&&gate[g]>0)for(const p of[cap,mush]){const x0=Math.floor(p.x/T),x1=Math.floor((p.x+p.w-.01)/T),y0=Math.floor(p.y/T),y1=Math.floor((p.y+p.h-.01)/T);
+      for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(grid[ty]&&grid[ty][tx]===g)want=true;}
+    gate[g]=Math.max(0,Math.min(1,gate[g]+(want?4:-3)*dt));}
+  cap.heat=Math.max(0,cap.heat+(close?-38:(LEVELS[li].heat||3))*dt);
   if(cap.heat>=100){shake=10;burst(a.x,a.y,'fire',30);burst(a.x,a.y,'smoke',10);cap.x=mush.x;cap.y=mush.y-cap.h-6;cap.vx=cap.vy=0;cap.heat=0;
     say("Pop! "+names.cap+" got too hot. Stay close to "+names.mush+" to cool down.");}
   if(close&&mush.spores<3){mush.st+=dt;if(mush.st>1.1){mush.st=0;mush.spores++;burst(b.x,b.y-14,'spore',5);}}else if(!close)mush.st=0;
@@ -187,7 +203,8 @@ function step(dt){clock+=dt;if(toast.t>0)toast.t-=dt;
 function plant(){if(!mush.on){say(names.mush+" needs to be on the ground to plant.");return;}
   if(mush.spores<1){say("No spores left. Stand next to "+names.cap+" to regrow them.");return;}
   const cx=mush.x+mush.w/2+mush.face*34,fr=Math.floor((mush.y+mush.h+1)/T),tx=Math.floor(cx/T);
-  if(!solid(tx,fr)||solid(tx,fr-1)){say("A bounce cap can't grow there.");return;}
+  if(grid[fr]&&grid[fr][tx]==='X'){say('Bounce caps can\'t grow on thorns. Step back a little first.');return;}
+  if(!solid(tx,fr)||solid(tx,fr-1)||grid[fr][tx]==='X'||'PQ'.includes(grid[fr-1][tx])){say("A bounce cap can't grow there.");return;}
   mush.spores--;if(pads.length>=3)pads.shift();pads.push({x:cx-14,y:fr*T-12,w:28,h:12,sq:1});burst(cx,fr*T-6,'spore',10);}
 function upParts(dt){for(const p of parts){p.life+=dt;p.x+=p.vx;p.y+=p.vy;if(p.type==='fire'){p.vy-=.05;p.vx*=.94;}else if(p.type==='heart'){p.vy*=.98;p.vx*=.98;}else{p.vx*=.95;p.vy=p.vy*.95+(p.type==='spore'?.04:-.03);}}
   parts=parts.filter(p=>p.life<p.max);}
@@ -296,7 +313,7 @@ function drawParts(){ctx.save();for(const p of parts){const a=Math.max(0,1-p.lif
   else{ctx.globalAlpha=a*.55;glow(p.x,p.y,p.sz*(1.5+p.life*3),'rgba(150,135,160,.8)');}}ctx.restore();}
 function lighting(){const g=LIT.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,960,544);g.fillStyle='rgba(10,4,22,.48)';g.fillRect(0,0,960,544);
   g.globalCompositeOperation='destination-out';const hole=(x,y,r,a)=>{const h=g.createRadialGradient(x,y,0,x,y,r);h.addColorStop(0,`rgba(0,0,0,${a})`);h.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=h;g.fillRect(x-r,y-r,r*2,r*2);};
-  const a=ctr(cap),b=ctr(mush);hole(a.x,a.y,120+cap.heat*1.3,1);hole(b.x,b.y,90,.75);hole(goal.x,goal.y-14,130,1);hole(790,96,300,.75);
+  const a=ctr(cap),b=ctr(mush);hole(a.x,a.y,120+cap.heat*1.3,1);hole(b.x,b.y,90,.75);hole(goal.x,goal.y-14,130,1);for(const pl of plates)hole(pl.tx*T+16,pl.ty*T+24,pl.on?70:40,.8);hole(790,96,300,.75);
   for(const f of flies)hole(f.x,f.y,34,.55);for(const v of burn.values())hole(v.tx*T+16,v.ty*T+16,70,.95);
   for(const p of parts)if(p.type==='fire'&&Math.random()<.4)hole(p.x,p.y,26,.45);
   ctx.drawImage(LIT,0,0,960,544);ctx.save();ctx.globalCompositeOperation='lighter';
@@ -323,20 +340,37 @@ function pot(front){const s=Math.min(1,cookT/.5),x=goal.x,y=goal.y+16;ctx.save()
     ctx.strokeStyle='#2c2629';ctx.lineWidth=4;for(const sx of[-1,1]){ctx.beginPath();ctx.ellipse(sx*47,-27,7,5,0,sx>0?-1.6:1.6-3.14,sx>0?1.6:4.7);ctx.stroke();}
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,0,34,4,0,0,6.28);ctx.fill();}
   ctx.restore();}
+function drawGate(x,y,c){const o=gate[c]||0,px=x*T,py=y*T,col=c==='P'?'255,120,170':'255,200,90',h=T*(1-o);
+  if(h<1.5){if(!solid(x,y+1)||y+1>=ROWS)return;ctx.fillStyle=`rgba(${col},.18)`;ctx.fillRect(px+4,py+T-3,T-8,3);return;}
+  ctx.save();ctx.beginPath();ctx.rect(px,py,T,h);ctx.clip();
+  const g=ctx.createLinearGradient(px,0,px+T,0);g.addColorStop(0,'#24142b');g.addColorStop(.5,'#4d2f55');g.addColorStop(1,'#1d1024');ctx.fillStyle=g;ctx.fillRect(px+3,py,T-6,T);
+  const bg=ctx.createLinearGradient(px,0,px+T,0);bg.addColorStop(0,'#5a3d2f');bg.addColorStop(.5,'#9a6b4c');bg.addColorStop(1,'#4a3126');ctx.fillStyle=bg;for(const bx of[px+8,px+16,px+24])ctx.fillRect(bx-2,py,4,T);
+  ctx.strokeStyle=`rgba(${col},${.5+.35*Math.sin(clock*3+y)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+16,py+7);ctx.lineTo(px+10,py+16);ctx.lineTo(px+16,py+25);ctx.lineTo(px+22,py+16);ctx.closePath();ctx.stroke();
+  ctx.restore();}
+function drawPlate(pl){const on=pl.on,px=pl.tx*T,py=pl.ty*T+T,col=pl.g==='P'?'255,120,170':'255,200,90';
+  ctx.save();ctx.globalCompositeOperation='lighter';glow(px+16,py-6,on?34:22,`rgba(${col},${on?.55:.22})`);ctx.restore();
+  const d=on?3:7;ctx.fillStyle='#2e2128';rr(px,py-d,T,d,3);ctx.fill();ctx.fillStyle='#55424b';rr(px,py-d,T,2,2);ctx.fill();
+  ctx.fillStyle=`rgba(${col},${on?1:.6+.3*Math.sin(clock*4)})`;rr(px+5,py-d-1,T-10,3,1.5);ctx.fill();
+  const dy=py-22+Math.sin(clock*2.5+pl.tx)*2;ctx.strokeStyle=`rgba(${col},.9)`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(px+16,dy-6);ctx.lineTo(px+11,dy);ctx.lineTo(px+16,dy+6);ctx.lineTo(px+21,dy);ctx.closePath();
+  if(on){ctx.fillStyle=`rgba(${col},.9)`;ctx.fill();}ctx.stroke();}
 function draw(){if(!BG)buildBG();ctx.setTransform(SC,0,0,SC,0,0);ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.88;if(shake<.3)shake=0;}
   ctx.drawImage(BG,0,0,960,544);for(const s of stars){ctx.globalAlpha=.35+.45*Math.sin(clock*2+s.p);ctx.fillStyle='#fff3e0';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();}ctx.globalAlpha=1;
   if(!grid){ctx.restore();return;}if(terDirty)buildTER();
   for(const f of flies){f.x=f.bx+Math.sin(clock*.5+f.p)*40;f.y=f.by+Math.sin(clock*.8+f.p*2)*22;}
-  ctx.drawImage(TER,0,0,960,544);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(grid[y][x]==='V')drawVine(x,y,burn.get(x+','+y));
+  ctx.drawImage(TER,0,0,960,544);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const c=grid[y][x];if(c==='V')drawVine(x,y,burn.get(x+','+y));else if(c==='P'||c==='Q')drawGate(x,y,c);}
+  plates.forEach(drawPlate);
   const ck=state==='cook'||(state==='end'&&cookS);if(ck)pot(false);else drawGoal();pads.forEach(drawPad);if(!ck){shadow(mush);shadow(cap);}const lc=Math.sign(mush.x-cap.x)||1;drawMush(mush,-lc);drawCap(cap,lc);if(ck)pot(true);drawParts();
   lighting();foreground();ctx.drawImage(VIG,0,0,960,544);if(!ck){const dx=cap.x-mush.x,o=Math.abs(dx)<70&&Math.abs(cap.y-mush.y)<40?(dx<0?-1:1)*Math.max(0,(70-Math.abs(dx))/2):0;label(cap,names.cap,'#ffb199',o);label(mush,names.mush,'#f4e3c3',-o);}hud();ctx.restore();}
 // ---------- screens ----------
 function showNote(){if(li===LEVELS.length-1){showEnd();return;}const n=LEVELS[li].note;$('noteT').textContent=n[0];$('noteP').textContent=n[1];$('ovNote').classList.remove('hidden');$('bNext').focus();}
 function showEnd(){state='end';$('endT').textContent=names.cap+' & '+names.mush;$('endP').textContent=endMsg;
   $('endD').textContent='You finished the garden together · '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});$('ovEnd').classList.remove('hidden');$('bAgain').focus();}
-$('bStart').onclick=()=>{names.cap=$('nCap').value.trim()||'Caps';names.mush=$('nMush').value.trim()||'Mush';endMsg=$('nMsg').value.trim()||DEF_MSG;
+function begin(n){names.cap=$('nCap').value.trim()||'Caps';names.mush=$('nMush').value.trim()||'Mush';endMsg=$('nMsg').value.trim()||DEF_MSG;
   try{localStorage.setItem('capsmush',JSON.stringify({cap:names.cap,mush:names.mush,msg:endMsg}));}catch(e){}
-  syncNames();$('ovStart').classList.add('hidden');loadLevel(0);cv.focus();};
+  syncNames();$('ovStart').classList.add('hidden');loadLevel(n);cv.focus();}
+$('bStart').onclick=()=>begin(0);
+$('chaps').innerHTML=LEVELS.map((L,i)=>`<button class="cb" data-c="${i}" title="${L.name}">${i+1}</button>`).join('');
+$('chaps').onclick=e=>{const b=e.target.closest('button');if(b)begin(+b.dataset.c);};
 $('bNext').onclick=()=>{$('ovNote').classList.add('hidden');loadLevel(li+1);};
 $('bAgain').onclick=()=>{$('ovEnd').classList.add('hidden');loadLevel(0);};
 $('bEdit').onclick=()=>{$('ovEnd').classList.add('hidden');state='menu';$('ovStart').classList.remove('hidden');};
